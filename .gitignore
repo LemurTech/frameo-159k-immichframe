@@ -1,0 +1,12 @@
+# build output from the upstream tool
+out/
+.build/
+
+# locally built payloads and cards
+*.apk
+card.zip
+SHA256SUMS
+
+# OS noise
+.DS_Store
+Thumbs.db

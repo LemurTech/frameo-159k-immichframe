@@ -1,0 +1,14 @@
+--- a/templates/adb_setup
++++ b/templates/adb_setup
+@@ -49,9 +49,9 @@
+     check_metadata "$keys" || fail 'key metadata changed during snapshot'
+     # Only the known malformed vendor prefix is removed. Keep all other lines.
+     clean_current "$attempt/adb_keys.raw" > "$attempt/adb_keys.clean" || fail 'cannot clean current snapshot'
+-    if [ -s "$attempt/adb_keys.raw" ]; then
++    if [ -s "$attempt/adb_keys.clean" ]; then
+       baseline_state=present
+-      validate_keys "$attempt/adb_keys.clean" current || fail 'invalid current key snapshot'
++      validate_keys "$attempt/adb_keys.clean" current || fail "invalid current key snapshot (raw=$(wc -l < "$attempt/adb_keys.raw") clean=$(wc -l < "$attempt/adb_keys.clean"))"
+     else
+       baseline_state=empty
+     fi

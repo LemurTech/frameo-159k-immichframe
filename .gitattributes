@@ -1,0 +1,8 @@
+# Keep LF endings on anything the frame's shell will execute, and on the patches.
+# A CRLF checkout breaks /system/bin/sh; the builder refuses to copy such a file.
+* text=auto
+
+payload/adb_setup   text eol=lf
+*.sh                text eol=lf
+*.patch             text eol=lf
+*.ps1               text eol=crlf

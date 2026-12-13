@@ -1,0 +1,96 @@
+# Builds the SD payload APK and a ready-to-copy card.zip.
+#
+# Run it manually (workflow_dispatch) and inspect the artifact before relying on
+# it; a tag merely attaches whatever was built to a release. The steps below have
+# been exercised once, on the commit that created this file.
+name: build card
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK (keytool for APK signing)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Fetch upstream build tool
+        run: |
+          git clone --depth 1 https://github.com/wesbos/photo-frame-dashboard upstream
+          cd upstream/scripts/frameo-adb-setup
+          git apply "$GITHUB_WORKSPACE"/patches/0001-*.patch
+          git apply "$GITHUB_WORKSPACE"/patches/0002-*.patch
+          echo "patched payload:"
+          diff -u "$GITHUB_WORKSPACE/payload/adb_setup" templates/adb_setup \
+            && echo "templates/adb_setup matches the tested payload apart from the build label" \
+            || echo "::warning::patched template differs from payload/adb_setup beyond the label"
+
+      - name: Build the payload APK
+        run: |
+          cd upstream/scripts/frameo-adb-setup
+          # Throwaway key: the card in the release deliberately ships no adbkey,
+          # so each user supplies their own. This one is never handed out.
+          adb keygen /tmp/throwaway
+          python3 build.py \
+            --adb-pubkey /tmp/throwaway.pub \
+            --android-sdk "$ANDROID_HOME" \
+            --installed-version-code 82110 \
+            --version-code 1000000 \
+            --out out
+
+      - name: Assemble card.zip
+        run: |
+          set -eu
+          cd upstream/scripts/frameo-adb-setup/out/sd
+          rm -f adbkey result.txt done started      # user supplies the key
+          mkdir -p "$GITHUB_WORKSPACE/dist/card"
+          cp -a . "$GITHUB_WORKSPACE/dist/card/"
+          cd "$GITHUB_WORKSPACE/dist"
+          ( cd card && zip -r ../card.zip . )
+          sha256sum card.zip > card.zip.sha256
+          cat card.zip.sha256
+          echo "--- contents ---"
+          unzip -l card.zip
+
+      - name: Keep the artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frameo-159k-card
+          path: |
+            dist/card.zip
+            dist/card.zip.sha256
+
+      - name: Attach to a release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/card.zip
+            dist/card.zip.sha256
+          body: |
+            Prebuilt card for Frameo 159K / 1.33.3 (82110).
+
+            Extract `card.zip` to the root of a FAT32 microSD card, then add your own
+            `adbkey` (from `adb keygen adbkey`, using `adbkey.pub`) at the card root.
+
+            Offered as-is, unsupported. Verify the SHA-256 before use.

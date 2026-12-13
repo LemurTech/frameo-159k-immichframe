@@ -1,0 +1,18 @@
+--- a/templates/adb_setup
++++ b/templates/adb_setup
+@@ -125,8 +125,13 @@
+       [ ! -e "$keys" ] || fail 'active key path appeared before replacement'
+       ;;
+     empty)
+-      [ -f "$keys" ] && [ ! -s "$keys" ] && check_metadata "$keys" \
+-        || fail 'empty key baseline changed before replacement'
++      if [ -s "$attempt/adb_keys.raw" ]; then
++        cmp -s "$keys" "$attempt/adb_keys.raw" || fail 'active keys changed before replacement'
++        check_metadata "$keys" || fail 'key metadata changed before replacement'
++      else
++        [ -f "$keys" ] && [ ! -s "$keys" ] && check_metadata "$keys" \
++          || fail 'empty key baseline changed before replacement'
++      fi
+       ;;
+     present)
+       cmp -s "$keys" "$attempt/adb_keys.raw" || fail 'active keys changed before replacement'
