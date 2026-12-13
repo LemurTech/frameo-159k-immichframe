@@ -27,12 +27,21 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
+        # Do not use android-actions/setup-android: it runs `sdkmanager tools`,
+        # and the legacy "tools" package no longer exists in Google's index, so
+        # the step fails with "Failed to find package 'tools'". The runner image
+        # already ships cmdline-tools and a populated SDK, so drive sdkmanager.
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          set -eu
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "using SDK at $SDK"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls "$SDK/platforms" "$SDK/build-tools"
 
       - name: Fetch upstream build tool
         run: |
