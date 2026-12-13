@@ -2,6 +2,8 @@
 
 What was observed on a Frameo 159K running `v1.33.3` (versionCode `82110`), and why it matters if you are on something else.
 
+Before anything here, read the upstream guide: [docs/frameo-159k.md](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/frameo-159k.md). It is maintained and covers the reviewed path. Prior work for firmware 80321 is at [Simopich/frameo-159k-adb-tools](https://github.com/Simopich/frameo-159k-adb-tools); the mechanism itself originates in [dusty-du/frameo-159k-jailbreak-builder](https://github.com/dusty-du/frameo-159k-jailbreak-builder).
+
 ## Identify your firmware first
 
 Frameo shows the app version and version code in its settings. Note both. The version code is what the updater compares, so you need it if you build your own card (`--installed-version-code`).

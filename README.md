@@ -4,7 +4,16 @@ Turn a retail Frameo 159K photo frame into a display for your own Immich server.
 
 The Frameo app is replaced as the launcher by [ImmichFrame](https://immichframe.dev), which renders a rotating album from Immich. The frame never talks to Frameo's cloud, and content is controlled entirely by which photos you put in the album.
 
-This repository is a companion to [wesbos/photo-frame-dashboard](https://github.com/wesbos/photo-frame-dashboard), which contains the excellent SD-card build tool this depends on. What we add is what was missing for **Frameo 1.33.3 on the 159K**: two patches to its `adb_setup` payload, plus the frame-specific details that cost the most time to work out.
+This repository is a companion to [wesbos/photo-frame-dashboard](https://github.com/wesbos/photo-frame-dashboard), which carries the SD-card build tool this depends on. That tool was contributed by [@dusty-du](https://github.com/dusty-du) in [PR #312](https://github.com/wesbos/photo-frame-dashboard/pull/312), and the mechanism itself comes from [dusty-du/frameo-159k-jailbreak-builder](https://github.com/dusty-du/frameo-159k-jailbreak-builder). Read the upstream guide, [docs/frameo-159k.md](https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/frameo-159k.md), first — it is the maintained path and this repo does not replace it.
+
+What this repo adds is narrow: the two changes needed to make that tool work on **Frameo 1.33.3 (82110)**, plus a prebuilt card.
+
+## Relationship to existing work
+
+- **The mechanism is not ours.** The Frameo SD auto-run task and the APK-filename command injection come from `dusty-du/frameo-159k-jailbreak-builder`, via PR #312. This repo only carries the merged, MIT-licensed form of that tool plus two patches.
+- **The shape of this deliverable is not ours either.** [@Simopich](https://github.com/Simopich) published [Simopich/frameo-159k-adb-tools](https://github.com/Simopich/frameo-159k-adb-tools) in November 2026: same route, guarded scripts, Windows builder, device report. That work is for firmware **80321**. If you are on 80321, use theirs.
+- **What is different here.** Upstream's own guide says of its verified run: *"That unit already carried an authorized lab ADB baseline, so a clean, never-authorized device is not yet recorded."* A 159K on 82110 has no usable user baseline at all — `/data/misc/adb/adb_keys` holds only vendor `,QAAAA` entries — so upstream's two baseline guards reject it. The patches in `patches/` fix exactly that case, and `payload/adb_setup` is the tool with them applied.
+- **Also see:** [issue #126](https://github.com/wesbos/photo-frame-dashboard/issues/126) — where these reports live, and where the maintainer asks people to prefer the reviewed path.
 
 ## Status: as-is, unsupported
 
@@ -210,8 +219,9 @@ The payload leaves `adb_keys.before` and `adb_keys.before.state` on the card so 
 
 ## Credits and licence
 
-- The SD build tool, payload framework and verifier are from [wesbos/photo-frame-dashboard](https://github.com/wesbos/photo-frame-dashboard), MIT licensed. `payload/adb_setup` is that project's script with the two patches applied, kept byte-identical to the artifact that was tested.
-- ImmichFrame: [immichframe.dev](https://immichframe.dev), AGPL-3.0.
-- Immich: [immich.app](https://immich.app).
+- **SD build tool, payload framework, verifier:** [wesbos/photo-frame-dashboard](https://github.com/wesbos/photo-frame-dashboard), MIT. Written and contributed by [@dusty-du](https://github.com/dusty-du) in [PR #312](https://github.com/wesbos/photo-frame-dashboard/pull/312). `payload/adb_setup` is that project's script with the two patches applied, kept byte-identical to the artifact that was tested.
+- **The original mechanism:** [dusty-du/frameo-159k-jailbreak-builder](https://github.com/dusty-du/frameo-159k-jailbreak-builder), which documents the Frameo SD auto-run and APK-filename command injection. That repository carries no licence, so no code was copied from it here — the code we ship comes from the merged MIT version above.
+- **Prior art for this exact deliverable:** [Simopich/frameo-159k-adb-tools](https://github.com/Simopich/frameo-159k-adb-tools) (firmware 80321), and the report in [issue #126](https://github.com/wesbos/photo-frame-dashboard/issues/126#issuecomment-6556703178). That repository also carries no licence; nothing was copied from it.
+- **ImmichFrame:** [immichframe.dev](https://immichframe.dev), AGPL-3.0. **Immich:** [immich.app](https://immich.app).
 
-This repository is MIT licensed. See [LICENSE](LICENSE). Not affiliated with Frameo, Immich, or ImmichFrame.
+This repository is MIT licensed. See [LICENSE](LICENSE). Not affiliated with Frameo, Immich, ImmichFrame, or the projects above.
